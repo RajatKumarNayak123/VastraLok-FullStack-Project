@@ -230,7 +230,7 @@ public class OrderController {
     
     @PutMapping("/{orderId}/hide")
     public ResponseEntity<String> hideOrder(@PathVariable Long orderId, Principal principal) {
-        User user = userRepository.findByUsername(principal.getName())
+        User user = userRepository.findByEmail(principal.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Order order = orderRepository.findById(orderId)

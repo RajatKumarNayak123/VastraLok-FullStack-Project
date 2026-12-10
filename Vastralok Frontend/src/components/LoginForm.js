@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react"; 
 import "./LoginForm.css";
 
-const LoginForm = () => {
+const LoginForm = ({onLogin}) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -48,6 +48,7 @@ const LoginForm = () => {
     console.log("LOGIN RESPONSE 👉", res.data);
 
     localStorage.setItem("token", res.data.token);
+    if (onLogin) onLogin();
    
     // 🔥 STEP 2 — YAHIN ADD HOGA
     const decoded = jwtDecode(res.data.token);
