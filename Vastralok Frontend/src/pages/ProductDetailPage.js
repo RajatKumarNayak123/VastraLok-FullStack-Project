@@ -678,7 +678,7 @@ const filteredProducts = products
       .map((img, idx) => {
         const url = img.startsWith("http")
           ? img
-          : `http://localhost:8080${img}`;
+          : `${api.defaults.baseURL}${img}`;
 
         return (
           <img
@@ -719,7 +719,7 @@ const filteredProducts = products
         ? mainImage
         : product.imgUrl?.startsWith("http")
         ? product.imgUrl
-        : `http://localhost:8080${product.imgUrl}`
+        : `${api.defaults.baseURL}${product.imgUrl}`
     })`,
   }}
 ></div>

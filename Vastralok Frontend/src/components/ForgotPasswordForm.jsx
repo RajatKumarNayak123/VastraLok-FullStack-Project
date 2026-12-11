@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
+//import axios from "axios";
+import api from "../axiosConfig";
 import { useNavigate } from "react-router-dom";
 import "./ForgotPasswordForm.css"; // ✅ CSS file import
 
@@ -21,8 +22,8 @@ const ForgotPasswordForm = () => {
   setMessage("");
 
   try {
-    await axios.post(
-      "http://localhost:8080/api/auth/forgot-password",
+    await api.post(
+      "/api/auth/forgot-password",
       { email },
       { headers: { "Content-Type": "application/json" } }
     );

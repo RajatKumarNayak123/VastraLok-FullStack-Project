@@ -121,7 +121,7 @@ useEffect(() => {
     }
 
     // If only filename stored
-    return `http://localhost:8080/uploads/profile-pics/${user.profileImage}`;
+    return `${api.defaults.baseURL}/uploads/profile-pics/${user.profileImage}`;
   }
 
   return "https://cdn-icons-png.flaticon.com/512/149/149071.png";

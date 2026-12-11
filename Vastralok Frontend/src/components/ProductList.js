@@ -2,18 +2,17 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import ProductGrid from "../components/ProductGrid";
-
+import api from "../axiosConfig";
 function ProductList() {
   const { main, sub } = useParams();
   const [allProducts, setAllProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:8080/api/products") // tumhara backend endpoint
-      .then((res) => res.json())
-      .then((data) => setAllProducts(data))
-      .catch((err) => console.error(err));
-  }, []);
+  api.get("/api/products")
+    .then((res) => setAllProducts(res.data))
+    .catch((err) => console.error("Error fetching products:", err));
+}, []);
 
   useEffect(() => {
     if (allProducts.length > 0) {

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
+//import axios from "axios";
+import api from "../axiosConfig";
 import { useNavigate } from "react-router-dom";
 
 const AuthPage = () => {
@@ -18,7 +19,7 @@ const AuthPage = () => {
     e.preventDefault();
     try {
       if (tab === "login") {
-        const res = await axios.post("http://localhost:8080/api/auth/login", {
+        const res = await api.post("/api/auth/login", {
           username: formData.username,
           password: formData.password,
         });
@@ -26,11 +27,11 @@ const AuthPage = () => {
         setMessage("✅ Login successful! Redirecting...");
         setTimeout(() => navigate("/products"), 1500);
       } else if (tab === "register") {
-        await axios.post("http://localhost:8080/api/auth/signup", formData);
+        await api.post("/api/auth/signup", formData);
         setMessage("✅ Registration successful! Please login.");
         setTab("login");
       } else if (tab === "forgot") {
-        await axios.post("http://localhost:8080/api/auth/forgot-password", {
+        await api.post("/api/auth/forgot-password", {
           email: formData.email,
         });
         setMessage("✅ OTP sent to your email!");

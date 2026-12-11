@@ -10,7 +10,9 @@ api.interceptors.request.use(
     const publicUrls = [
       "/api/auth/login",
       "/api/auth/register",
-      "/api/auth/forgot-password"
+      "/api/auth/signup",
+      "/api/auth/forgot-password",
+      "/api/auth/reset-password"
     ];
 
     if (publicUrls.some(url => config.url.includes(url))) {

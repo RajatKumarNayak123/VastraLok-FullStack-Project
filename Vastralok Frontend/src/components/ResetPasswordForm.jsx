@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import axios from "axios";
+//import axios from "axios";
+import api from "../axiosConfig";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./ResetPasswordForm.css";
 
@@ -26,7 +27,7 @@ const ResetPasswordForm = () => {
     }
 
     try {
-      await axios.post("http://localhost:8080/api/auth/reset-password", {
+      await api.post("/api/auth/reset-password", {
         email,
         otp,
         newPassword,

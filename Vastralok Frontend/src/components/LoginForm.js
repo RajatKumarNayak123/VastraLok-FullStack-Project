@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
-//import api from "../axiosConfig";
-import axios from "axios";
+import api from "../axiosConfig";
+//import axios from "axios";
 import {jwtDecode} from "jwt-decode";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react"; 
@@ -37,8 +37,8 @@ const LoginForm = ({onLogin}) => {
   e.preventDefault();
 
   try {
-    const res = await axios.post(
-      "http://localhost:8080/api/auth/login",
+    const res = await api.post(
+      "/api/auth/login",
       {
         username: formData.username,
         password: formData.password,

@@ -1,6 +1,6 @@
 // src/components/CartViewer.js
 import React, { useEffect, useState,useRef } from "react";
-import axios from "axios";
+//import axios from "axios";
 import { useNavigate,useLocation } from "react-router-dom";
 import api from "../axiosConfig"; 
 import "./CartViewer.css";
@@ -87,10 +87,8 @@ export default function CartViewer() {
   // 🔹 Fetch cart items
   const fetchCart = () => {
     setLoading(true);
-    axios
-      .get("http://localhost:8080/api/cart/all", {
-        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
-      })
+    api
+      .get("/api/cart/all")
       .then((res) => setCartItems(res.data))
       .catch((err) => console.error(err))
       .finally(() => setLoading(false));
@@ -102,10 +100,8 @@ export default function CartViewer() {
 
   // 🔹 Remove Item
   const removeFromCart = (productId) => {
-    axios
-      .delete(`http://localhost:8080/api/cart/remove/${productId}`, {
-        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
-      })
+    api
+      .delete(`/api/cart/remove/${productId}`)
       .then(() => {
         setCartItems((prev) => prev.filter((item) => item.productId !== productId));
       })
@@ -118,11 +114,10 @@ export default function CartViewer() {
       removeFromCart(productId);
       return;
     }
-    axios
+    api
       .put(
-        `http://localhost:8080/api/cart/update/${productId}`,
+        `/api/cart/update/${productId}`,
         { quantity: newQty },
-        { headers: {"Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("token") } }
       )
       .then(() => {
         setCartItems((prev) =>

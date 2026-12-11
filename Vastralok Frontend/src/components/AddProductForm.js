@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+//import axios from "axios";
+import api from "../axiosConfig";
 import { useNavigate} from "react-router-dom";
 import "./AddProductForm.css";
 
@@ -59,15 +60,15 @@ const AddProductForm = ({ productToEdit, onProductUpdated, clearEditing }) => {
       };
 
       if (product.id) {
-        await axios.put(
-          `http://localhost:8080/api/products/${product.id}`,
+        await api.put(
+          `/api/products/${product.id}`,
           product,
           config
         );
         alert("✅ Product updated successfully!");
       } else {
-        await axios.post(
-          "http://localhost:8080/api/products/add",
+        await api.post(
+          "/api/products/add",
           product,
           config
         );
