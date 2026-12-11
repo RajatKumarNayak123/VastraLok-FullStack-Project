@@ -87,6 +87,7 @@ public class SecurityConfig {
                         "/api/auth/reset-password"
                 ).permitAll()
 
+                .requestMatchers("/", "/favicon.ico").permitAll()
                 // ANY OTHER API → needs authentication
                 .anyRequest().authenticated()
             )
