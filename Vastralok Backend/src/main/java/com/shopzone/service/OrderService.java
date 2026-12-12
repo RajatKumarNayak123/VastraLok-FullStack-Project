@@ -508,7 +508,15 @@ public class OrderService {
             System.out.println("🔹 Data: " + data);
             System.out.println("🔹 Signature from Razorpay: " + signature);
             System.out.println("🔹 Generated Signature: " + generatedSignature);
+             System.out.println("Razorpay secret configured: " +
+    (razorpayKeySecret != null && !razorpayKeySecret.isBlank()));
 
+System.out.println("Order ID received: " + !data.isBlank());
+System.out.println("Signature received: " +
+    (signature != null && !signature.isBlank()));
+
+System.out.println("Signature matches: " +
+    generatedSignature.equalsIgnoreCase(signature));
             // Use case-insensitive compare just in case
             return generatedSignature.equalsIgnoreCase(signature);
         } catch (Exception e) {
