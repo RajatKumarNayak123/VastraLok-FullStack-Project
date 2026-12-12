@@ -490,40 +490,50 @@ public class OrderService {
         return mapToDTO(order);
     }
     
-    private boolean verifyPaymentSignature(String data, String signature) {
-        try {
-            Mac sha256_HMAC = Mac.getInstance("HmacSHA256");
-            SecretKeySpec secret_key = new SecretKeySpec(razorpayKeySecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
-            sha256_HMAC.init(secret_key);
-
-            byte[] hashBytes = sha256_HMAC.doFinal(data.getBytes(StandardCharsets.UTF_8));
-
-            // Convert to HEX (lowercase)
-            StringBuilder sb = new StringBuilder();
-            for (byte b : hashBytes) {
-                sb.append(String.format("%02x", b));
-            }
-            String generatedSignature = sb.toString();
-
-            System.out.println("🔹 Data: " + data);
-            System.out.println("🔹 Signature from Razorpay: " + signature);
-            System.out.println("🔹 Generated Signature: " + generatedSignature);
-             System.out.println("Razorpay secret configured: " +
-    (razorpayKeySecret != null && !razorpayKeySecret.isBlank()));
-
-System.out.println("Order ID received: " + !data.isBlank());
-System.out.println("Signature received: " +
-    (signature != null && !signature.isBlank()));
-
-System.out.println("Signature matches: " +
-    generatedSignature.equalsIgnoreCase(signature));
-            // Use case-insensitive compare just in case
-            return generatedSignature.equalsIgnoreCase(signature);
-        } catch (Exception e) {
-            e.printStackTrace();
+    
+private boolean verifyPaymentSignature(String data, String signature) {
+    try {
+        if (razorpayKeySecret == null || razorpayKeySecret.isBlank()) {
+            System.err.println("Razorpay Secret is missing!");
             return false;
         }
+
+        Mac mac = Mac.getInstance("HmacSHA256");
+
+        SecretKeySpec secretKey = new SecretKeySpec(
+            razorpayKeySecret.getBytes(StandardCharsets.UTF_8),
+            "HmacSHA256"
+        );
+
+        mac.init(secretKey);
+
+        byte[] hash = mac.doFinal(
+            data.getBytes(StandardCharsets.UTF_8)
+        );
+
+        StringBuilder sb = new StringBuilder();
+
+        for (byte b : hash) {
+            sb.append(String.format("%02x", b));
+        }
+
+        String generatedSignature = sb.toString();
+
+        boolean valid = signature != null &&
+            generatedSignature.equalsIgnoreCase(signature);
+
+        System.out.println("Razorpay verification result: " + valid);
+        System.out.println("Secret configured: " + !razorpayKeySecret.isBlank());
+        System.out.println("Signature received: " +
+            (signature != null && !signature.isBlank()));
+
+        return valid;
+
+    } catch (Exception e) {
+        System.err.println("Razorpay signature verification error: " + e.getMessage());
+        return false;
     }
+}
 
 
     public boolean verifyRazorpayPayment(
