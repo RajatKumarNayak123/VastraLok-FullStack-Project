@@ -114,7 +114,7 @@ public class OrderController {
             int totalAmount = product.getSellingPrice() * req.getQuantity() * 100;
 
             // 5️⃣ Create Razorpay order
-            RazorpayClient client = new RazorpayClient("razorpayKeyId, razorpayKeySecret");
+            RazorpayClient client = new RazorpayClient(razorpayKeyId, razorpayKeySecret);
             JSONObject orderRequest = new JSONObject();
             orderRequest.put("amount", totalAmount);
             orderRequest.put("currency", "INR");
