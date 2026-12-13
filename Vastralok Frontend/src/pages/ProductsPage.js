@@ -189,13 +189,13 @@ useEffect(() => {
     id: 107,
     name: "Body Lotion",
     imageUrl:
-      "https://i0.wp.com/blog.cosworld.in/wp-content/uploads/2024/02/4-13.jpg?fit=1920%2C1080&ssl=1",
+      "https://assets.myntassets.com/h_1440,q_75,w_1080/v1/assets/images/2026/NOVEMBER/7/2c1ac929e54743df8350cc086e72a111.jpg",
   },
   {
     id: 108,
     name: "Jackets for Women's",
     imageUrl:
-      "https://www.missmosa.in/cdn/shop/files/DD3E22C1-A8E7-4416-9869-D7FC9090BBDF.jpg?v=1755064799&width=500",
+      "https://kosha.co/cdn/shop/files/Green_Puffer_Jacket_1_grande.png?v=1781605335",
   },
     {
     id: 109,
