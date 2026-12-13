@@ -270,66 +270,77 @@ public class OrderService {
 
 
 
- @Transactional
- public Optional<Long> handlePaymentSuccess(PaymentSuccessRequest psr) {
+ 
+   
+@Transactional
+public Optional<Long> handlePaymentSuccess(PaymentSuccessRequest psr) {
 
-     String razorpayOrderId = psr.getRazorpay_order_id();
-     String razorpayPaymentId = psr.getRazorpay_payment_id();
-     String razorpaySignature = psr.getRazorpay_signature();
+    String receivedOrderId = psr.getRazorpay_order_id();
+    String paymentId = psr.getRazorpay_payment_id();
+    String signature = psr.getRazorpay_signature();
 
-     String data = razorpayOrderId + "|" + razorpayPaymentId;
-     if (!verifyPaymentSignature(data, razorpaySignature)) {
-         return Optional.empty();
-     }
+    // First retrieve the order created by our backend
+    Order order = orderRepository.findByRazorpayOrderId(receivedOrderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
 
-     Order order = orderRepository.findByRazorpayOrderId(razorpayOrderId)
-             .orElseThrow(() -> new RuntimeException("Order not found"));
+    // Use the order ID stored in our database
+    String storedOrderId = order.getRazorpayOrderId();
 
-     order.setRazorpayPaymentId(razorpayPaymentId);
-     order.setPaymentStatus("PAID");
-     order.setStatus(OrderStatus.COMPLETED);
-     order.setPaymentDate(LocalDateTime.now());
+    if (!Objects.equals(receivedOrderId, storedOrderId)) {
+        System.err.println("Razorpay Order ID mismatch");
+        return Optional.empty();
+    }
 
-     if (order.getOrderDate() == null) {
-         order.setOrderDate(LocalDateTime.now());
-     }
+    String data = storedOrderId + "|" + paymentId;
 
-     if (order.getEmail() == null && order.getUser() != null) {
-         order.setEmail(order.getUser().getEmail());
-     }
+    if (!verifyPaymentSignature(data, signature)) {
+        return Optional.empty();
+    }
 
-     if (order.getTotalAmount() == 0) {
-         order.setTotalAmount(order.getAmount());
-     }
-     
-     User user = order.getUser();
-     Cart cart = cartRepository.findByUser(user).orElse(null);
+    order.setRazorpayPaymentId(paymentId);
+    order.setPaymentStatus("PAID");
+    order.setStatus(OrderStatus.COMPLETED);
+    order.setPaymentDate(LocalDateTime.now());
 
-     if (cart != null && !cart.getItems().isEmpty() && order.getItems().isEmpty()) {
+    if (order.getOrderDate() == null) {
+        order.setOrderDate(LocalDateTime.now());
+    }
 
-         for (CartItem ci : cart.getItems()) {
+    if (order.getEmail() == null && order.getUser() != null) {
+        order.setEmail(order.getUser().getEmail());
+    }
 
-             OrderItem oi = new OrderItem();
-             oi.setProduct(ci.getProduct());
-             oi.setQuantity(ci.getQuantity());
-             oi.setPrice(ci.getProduct().getSellingPrice());
-             oi.setLineTotal(oi.getQuantity() * oi.getPrice());
+    if (order.getTotalAmount() == 0) {
+        order.setTotalAmount(order.getAmount());
+    }
 
-             order.addItem(oi); 
-         }
+    User user = order.getUser();
+    Cart cart = cartRepository.findByUser(user).orElse(null);
 
-         cart.getItems().clear();
-         cartRepository.save(cart);
-     }
+    if (cart != null && !cart.getItems().isEmpty()
+            && order.getItems().isEmpty()) {
+
+        for (CartItem ci : cart.getItems()) {
+            OrderItem oi = new OrderItem();
+            oi.setProduct(ci.getProduct());
+            oi.setQuantity(ci.getQuantity());
+            oi.setPrice(ci.getProduct().getSellingPrice());
+            oi.setLineTotal(oi.getQuantity() * oi.getPrice());
+            order.addItem(oi);
+        }
+
+        cart.getItems().clear();
+        cartRepository.save(cart);
+    }
+
+    Order savedOrder = orderRepository.save(order);
+
+    emailService.sendOrderInvoiceEmail(savedOrder);
+
+    return Optional.of(savedOrder.getId());
+}
 
 
-     Order savedOrder = orderRepository.save(order);
-
-     // ✅ Email only once
-     emailService.sendOrderInvoiceEmail(savedOrder);
-
-     return Optional.of(savedOrder.getId());
- }
 
 
 

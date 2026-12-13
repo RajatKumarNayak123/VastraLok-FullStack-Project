@@ -11,6 +11,7 @@ import com.shopzone.enums.OrderStatus;
 import com.shopzone.service.OrderService;
 import lombok.RequiredArgsConstructor;
 import com.shopzone.service.EmailService;
+import org.springframework.beans.factory.annotation.Value;
 import org.json.JSONObject;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,14 @@ public class OrderController {
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
     private final EmailService emailService;
+    
+    @Value("${razorpay.key_id}")
+    private String razorpayKeyId;
+
+    @Value("${razorpay.key_secret}")
+    private String razorpayKeySecret;
+
+
     
     @PostMapping("/place")
     public ResponseEntity<OrderDTO> placeOrder(Principal principal) {
@@ -105,7 +114,7 @@ public class OrderController {
             int totalAmount = product.getSellingPrice() * req.getQuantity() * 100;
 
             // 5️⃣ Create Razorpay order
-            RazorpayClient client = new RazorpayClient("rzp_test_RLrReUiS0qR4KI", "aC0dJ1BDNzUG9KK5qQqxMy09");
+            RazorpayClient client = new RazorpayClient("razorpayKeyId, razorpayKeySecret");
             JSONObject orderRequest = new JSONObject();
             orderRequest.put("amount", totalAmount);
             orderRequest.put("currency", "INR");
