@@ -17,7 +17,7 @@ function OrdersPage() {
   const location = useLocation();
 
 const [showOrderBanner, setShowOrderBanner] = useState(false);
-const [newlyPlacedOrderId, setNewlyPlacedOrderId] = useState(null);
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cartCount, setCartCount] = useState(0);
@@ -75,7 +75,7 @@ useEffect(() => {
 
   if (!orderExists) return;
 
-  setNewlyPlacedOrderId(targetOrderId);
+
 
   const timer = setTimeout(() => {
     const orderElement = document.getElementById(
@@ -376,9 +376,7 @@ useEffect(() => {
     if (!showReturnForm) openPopup(order);
   }}
   style={{
-    border: String(newlyPlacedOrderId) === String(order.orderId)
-      ? "2px solid #008577"
-      : "1px solid #ddd",
+    border: "1px solid #ddd",
     borderRadius: "8px",
     padding: "20px",
     marginBottom: "20px",
@@ -387,7 +385,7 @@ useEffect(() => {
     boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
     position: "relative"
   }}
-> border: "1px solid #ddd", borderRadius: "8px", padding: "20px", marginBottom: "20px", background: "#fff", cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.08)", position: "relative" }}>
+>
                 <div style={{ marginBottom: "15px", display: "flex", gap: "12px" }}>
                   {/* Buy Again */}
                   <button onClick={(e) => { e.stopPropagation(); handleBuyAgain(order); }} style={{ padding: "15px 25px", background: "green", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "500" }}>Buy Again</button>
