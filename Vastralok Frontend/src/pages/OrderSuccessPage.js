@@ -64,7 +64,9 @@ const [showConfetti, setShowConfetti] = useState(true);
 
     setTimeout(() => {
       if (onClose) onClose();
-      navigate("/orders");
+      navigate("/orders", {
+  state: { orderPlaced: true, orderId }
+});
     }, 2500);
   };
 
@@ -103,7 +105,9 @@ const [showConfetti, setShowConfetti] = useState(true);
   className="close-btn"
   onClick={() => {
     if (onClose) onClose();
-    navigate("/orders");
+    navigate("/orders", {
+  state: { orderPlaced: true, orderId }
+});
   }}
 >
   ✖
@@ -114,7 +118,10 @@ const [showConfetti, setShowConfetti] = useState(true);
              {showConfetti && <Confetti />}
               <h2 className="success-text">🎉 Order Placed Successfully!</h2>
               <p className="thanks-text">
-                Thank you for shopping with <strong>Vastraloka</strong> 💖
+                   Thank you for shopping with <strong>VastraLok</strong>!
+              </p>
+              <p className="thanks-text">
+                   Your order confirmation email has been sent. Please check your inbox.
               </p>
 
               <div className="order-details">

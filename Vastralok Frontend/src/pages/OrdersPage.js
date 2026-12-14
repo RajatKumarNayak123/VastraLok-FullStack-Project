@@ -17,7 +17,7 @@ function OrdersPage() {
   const location = useLocation();
 
 const [showOrderBanner, setShowOrderBanner] = useState(false);
-
+const [newlyPlacedOrderId, setNewlyPlacedOrderId] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [cartCount, setCartCount] = useState(0);
@@ -58,16 +58,45 @@ useEffect(() => {
 
     const timer = setTimeout(() => {
       setShowOrderBanner(false);
-    }, 5000);
-
-    // state clear (refresh bug avoid)
-    window.history.replaceState({}, document.title);
+    }, 7000);
 
     return () => clearTimeout(timer);
   }
 }, [location.state]);
 
+useEffect(() => {
+  const targetOrderId = location.state?.orderId;
 
+  if (!targetOrderId || loading || orders.length === 0) return;
+
+  const orderExists = orders.some(
+    order => String(order.orderId) === String(targetOrderId)
+  );
+
+  if (!orderExists) return;
+
+  setNewlyPlacedOrderId(targetOrderId);
+
+  const timer = setTimeout(() => {
+    const orderElement = document.getElementById(
+      `order-${targetOrderId}`
+    );
+
+    if (orderElement) {
+      orderElement.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
+
+    navigate(location.pathname, {
+      replace: true,
+      state: null
+    });
+  }, 400);
+
+  return () => clearTimeout(timer);
+}, [orders, loading, location.state, location.pathname, navigate]);
 
   // Fetch cart count
   useEffect(() => {
@@ -329,14 +358,36 @@ useEffect(() => {
         <h2 style={{ fontSize: "24px", fontWeight: "bold", marginBottom: "20px" }}>📦 My Orders</h2>
         {showOrderBanner && (
   <div className="order-placed-banner">
-    ✅ Order placed successfully
+    <strong>Order placed successfully!</strong>
+    <p>
+      Thank you for shopping with VastraLok.
+      Your order confirmation email has been sent. Please check your inbox.
+    </p>
   </div>
 )}
 
         {loading ? (<p>⏳ Loading orders...</p>) :
           sortedOrders.length === 0 ? (<p>No orders found.</p>) :
             sortedOrders.map(order => (
-              <div key={order.orderId} onClick={() => {if (!showReturnForm)openPopup(order)}} style={{ border: "1px solid #ddd", borderRadius: "8px", padding: "20px", marginBottom: "20px", background: "#fff", cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.08)", position: "relative" }}>
+              <div
+  key={order.orderId}
+  id={`order-${order.orderId}`}
+  onClick={() => {
+    if (!showReturnForm) openPopup(order);
+  }}
+  style={{
+    border: String(newlyPlacedOrderId) === String(order.orderId)
+      ? "2px solid #008577"
+      : "1px solid #ddd",
+    borderRadius: "8px",
+    padding: "20px",
+    marginBottom: "20px",
+    background: "#fff",
+    cursor: "pointer",
+    boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+    position: "relative"
+  }}
+> border: "1px solid #ddd", borderRadius: "8px", padding: "20px", marginBottom: "20px", background: "#fff", cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.08)", position: "relative" }}>
                 <div style={{ marginBottom: "15px", display: "flex", gap: "12px" }}>
                   {/* Buy Again */}
                   <button onClick={(e) => { e.stopPropagation(); handleBuyAgain(order); }} style={{ padding: "15px 25px", background: "green", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "500" }}>Buy Again</button>

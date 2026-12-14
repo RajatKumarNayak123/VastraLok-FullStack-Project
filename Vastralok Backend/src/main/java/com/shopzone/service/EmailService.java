@@ -90,7 +90,7 @@ public class EmailService {
         }
     }
 
-    // Flexible plain-text email method
+    // Flexible email method
     public void sendEmail(String toEmail, String subject, String body) {
         sendViaAppsScript(toEmail, subject, body, body);
     }
@@ -106,68 +106,80 @@ public class EmailService {
 
         String html = """
             <html>
-            <body style="margin:0;padding:0;background:#f4f6f8;font-family:Arial,sans-serif;">
+            <body style="margin:0;padding:0;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif;">
 
-              <div style="max-width:600px;margin:30px auto;background:#ffffff;
-                          border-radius:10px;overflow:hidden;
-                          box-shadow:0 3px 12px rgba(0,0,0,0.08);">
+            <table width="100%%" cellpadding="0" cellspacing="0"
+                   style="padding:25px 10px;background:#f3f5f7;">
+            <tr>
+            <td align="center">
 
-                <div style="background:#139277;padding:25px;text-align:center;">
-                  <h1 style="margin:0;color:#ffffff;font-size:28px;">
-                    VastraLok
-                  </h1>
-                  <p style="margin:8px 0 0;color:#e8fff8;font-size:14px;">
+            <table width="100%%" cellpadding="0" cellspacing="0"
+                   style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;">
+
+            <tr>
+            <td style="background:#139277;padding:28px;text-align:center;">
+                <h1 style="margin:0;color:#ffffff;font-size:30px;">VastraLok</h1>
+                <p style="margin:8px 0 0;color:#eafff8;font-size:13px;">
                     Fashion Delivered with Care
-                  </p>
-                </div>
+                </p>
+            </td>
+            </tr>
 
-                <div style="padding:30px 25px;text-align:center;">
+            <tr>
+            <td style="padding:30px 25px;text-align:center;">
 
-                  <h2 style="color:#222;margin-top:0;">
+                <h2 style="color:#222;margin:0 0 15px;">
                     Verify Your Account
-                  </h2>
+                </h2>
 
-                  <p style="color:#555;font-size:15px;line-height:1.6;">
-                    You requested verification for
-                    <b>%s</b>.
+                <p style="color:#555;font-size:15px;line-height:1.7;">
+                    You requested verification for <b>%s</b>.
                     Please use the OTP below to continue.
-                  </p>
+                </p>
 
-                  <div style="background:#f0f8f5;border:1px dashed #139277;
-                              border-radius:8px;padding:20px;margin:25px 0;">
+                <div style="background:#f0f8f5;border:1px dashed #139277;
+                            border-radius:8px;padding:22px;margin:25px 0;">
 
-                    <p style="margin:0 0 10px;color:#555;font-size:13px;">
-                      YOUR VERIFICATION CODE
+                    <p style="margin:0 0 12px;color:#555;font-size:12px;
+                              letter-spacing:1px;">
+                        YOUR VERIFICATION CODE
                     </p>
 
-                    <h1 style="margin:0;color:#139277;
-                               font-size:34px;letter-spacing:8px;">
-                      %s
+                    <h1 style="margin:0;color:#139277;font-size:34px;
+                               letter-spacing:8px;">
+                        %s
                     </h1>
 
-                  </div>
+                </div>
 
-                  <p style="color:#d97706;font-size:14px;font-weight:bold;">
+                <p style="color:#d97706;font-size:14px;font-weight:bold;">
                     This OTP expires in 5 minutes.
-                  </p>
+                </p>
 
-                  <p style="color:#777;font-size:13px;line-height:1.6;">
+                <p style="color:#777;font-size:13px;line-height:1.7;">
                     For your security, never share this OTP with anyone.
                     If you did not request this code, please ignore this email.
-                  </p>
+                </p>
 
-                </div>
+            </td>
+            </tr>
 
-                <div style="background:#f7f7f7;padding:18px;text-align:center;">
-                  <p style="margin:0;color:#888;font-size:12px;">
-                    Thank you for choosing VastraLok ❤️
-                  </p>
-                  <p style="margin:6px 0 0;color:#888;font-size:12px;">
-                    © VastraLok Team
-                  </p>
-                </div>
+            <tr>
+            <td style="background:#f5f7f6;padding:20px;text-align:center;">
+                <p style="margin:0;color:#888;font-size:12px;">
+                    Thank you for choosing VastraLok.
+                </p>
+                <p style="margin:7px 0 0;color:#999;font-size:11px;">
+                    &copy; VastraLok Team. All rights reserved.
+                </p>
+            </td>
+            </tr>
 
-              </div>
+            </table>
+
+            </td>
+            </tr>
+            </table>
 
             </body>
             </html>
@@ -176,7 +188,7 @@ public class EmailService {
         sendViaAppsScript(toEmail, subject, body, html);
     }
 
-    // Original Order Confirmation Invoice Design
+    // Professional Order Confirmation Invoice
     public void sendOrderInvoiceEmail(Order order) {
 
         if (order == null || order.getEmail() == null) {
@@ -185,6 +197,7 @@ public class EmailService {
         }
 
         try {
+
             DateTimeFormatter formatter =
                     DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
 
@@ -200,13 +213,26 @@ public class EmailService {
 
                 itemRows.append("""
                     <tr>
-                      <td style="border:1px solid #ddd;padding:8px;">
-                        <img src="%s" width="60"/>
+                      <td style="border:1px solid #e5e7eb;padding:12px;text-align:center;">
+                        <img src="%s" width="65"
+                             style="max-width:65px;height:auto;"/>
                       </td>
-                      <td style="border:1px solid #ddd;padding:8px;">%s</td>
-                      <td style="border:1px solid #ddd;padding:8px;">%d</td>
-                      <td style="border:1px solid #ddd;padding:8px;">₹%.2f</td>
-                      <td style="border:1px solid #ddd;padding:8px;">₹%.2f</td>
+
+                      <td style="border:1px solid #e5e7eb;padding:12px;color:#333;">
+                        %s
+                      </td>
+
+                      <td style="border:1px solid #e5e7eb;padding:12px;text-align:center;">
+                        %d
+                      </td>
+
+                      <td style="border:1px solid #e5e7eb;padding:12px;text-align:right;">
+                        &#8377;%.2f
+                      </td>
+
+                      <td style="border:1px solid #e5e7eb;padding:12px;text-align:right;">
+                        &#8377;%.2f
+                      </td>
                     </tr>
                     """.formatted(
                         item.getProduct().getImgUrl(),
@@ -218,46 +244,190 @@ public class EmailService {
             }
 
             String html = """
-                <div style="font-family:Arial;max-width:700px;margin:auto">
-                  <h2 style="color:#2e7d32;">✅ Order Confirmed</h2>
+                <html>
+                <body style="margin:0;padding:0;background:#f3f5f7;
+                             font-family:Arial,Helvetica,sans-serif;">
 
-                  <p>Hi <b>%s</b>,<br/>
-                  Thank you for shopping with <b>VastraLok ❤️</b></p>
+                <table width="100%%" cellpadding="0" cellspacing="0" border="0"
+                       style="background:#f3f5f7;padding:25px 10px;">
+                <tr>
+                <td align="center">
 
-                  <hr/>
+                <table width="100%%" cellpadding="0" cellspacing="0" border="0"
+                       style="max-width:700px;background:#ffffff;
+                              border-radius:10px;overflow:hidden;">
 
-                  <p>
-                    <b>Order ID:</b> %d <br/>
-                    <b>Order Date:</b> %s <br/>
-                    <b>Payment Status:</b> PAID
-                  </p>
+                <!-- HEADER -->
+                <tr>
+                <td style="background:#139277;padding:28px 25px;text-align:center;">
+                    <h1 style="margin:0;color:#ffffff;font-size:30px;letter-spacing:1px;">
+                        VastraLok
+                    </h1>
+                    <p style="margin:8px 0 0;color:#eafff8;font-size:13px;">
+                        Fashion Delivered with Care
+                    </p>
+                </td>
+                </tr>
 
-                  <h3>🛒 Order Items</h3>
-                  <table width="100%%" style="border-collapse:collapse">
-                    <tr style="background:#f5f5f5">
-                      <th>Image</th>
-                      <th>Product</th>
-                      <th>Qty</th>
-                      <th>Price</th>
-                      <th>Total</th>
-                    </tr>
-                    %s
-                  </table>
+                <!-- CONFIRMATION -->
+                <tr>
+                <td style="padding:30px 25px 15px;text-align:center;">
 
-                  <h3 style="margin-top:15px;">📍 Delivery Address</h3>
-                  <p>
-                    %s<br/>
-                    📞 %s<br/>
-                    %s, %s<br/>
-                    %s, %s - %s
-                  </p>
+                    <div style="font-size:32px;color:#2e7d32;">
+                        &#10004;
+                    </div>
 
-                  <h2>💰 Grand Total: ₹%.2f</h2>
+                    <h2 style="margin:10px 0;color:#222;font-size:24px;">
+                        Order Confirmed!
+                    </h2>
 
-                  <hr/>
-                  <p>We’ll notify you once your order is shipped 🚚</p>
-                  <p><b>VastraLok Team</b></p>
-                </div>
+                    <p style="margin:0;color:#666;font-size:15px;line-height:1.7;">
+                        Hi <b>%s</b>,<br/>
+                        Thank you for shopping with <b>VastraLok</b>.
+                        Your payment was successful and your order has been confirmed.
+                    </p>
+
+                </td>
+                </tr>
+
+                <!-- ORDER SUMMARY -->
+                <tr>
+                <td style="padding:15px 25px;">
+
+                    <table width="100%%" cellpadding="12" cellspacing="0"
+                           style="background:#f5faf8;border:1px solid #dceee8;">
+
+                        <tr>
+                            <td style="color:#666;font-size:13px;">ORDER ID</td>
+                            <td align="right" style="color:#222;font-weight:bold;">
+                                #%d
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="color:#666;font-size:13px;">ORDER DATE</td>
+                            <td align="right" style="color:#222;">
+                                %s
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="color:#666;font-size:13px;">PAYMENT STATUS</td>
+                            <td align="right" style="color:#2e7d32;font-weight:bold;">
+                                PAID &#10004;
+                            </td>
+                        </tr>
+
+                    </table>
+
+                </td>
+                </tr>
+
+                <!-- PRODUCTS -->
+                <tr>
+                <td style="padding:15px 25px;">
+
+                    <h3 style="margin:0 0 15px;color:#222;font-size:18px;">
+                        Order Items
+                    </h3>
+
+                    <table width="100%%" cellpadding="0" cellspacing="0" border="0"
+                           style="border-collapse:collapse;font-size:13px;">
+
+                        <tr style="background:#139277;color:#ffffff;">
+                            <th style="padding:11px 5px;">Image</th>
+                            <th style="padding:11px 5px;">Product</th>
+                            <th style="padding:11px 5px;">Qty</th>
+                            <th style="padding:11px 5px;">Price</th>
+                            <th style="padding:11px 5px;">Total</th>
+                        </tr>
+
+                        %s
+
+                    </table>
+
+                </td>
+                </tr>
+
+                <!-- DELIVERY ADDRESS -->
+                <tr>
+                <td style="padding:15px 25px;">
+
+                    <h3 style="margin:0 0 12px;color:#222;font-size:18px;">
+                        Delivery Address
+                    </h3>
+
+                    <table width="100%%" cellpadding="14" cellspacing="0"
+                           style="background:#f8f9fa;border:1px solid #e5e7eb;">
+
+                        <tr>
+                            <td style="color:#444;font-size:14px;line-height:1.8;">
+                                <b>%s</b><br/>
+                                Phone: %s<br/>
+                                %s, %s<br/>
+                                %s, %s - %s
+                            </td>
+                        </tr>
+
+                    </table>
+
+                </td>
+                </tr>
+
+                <!-- GRAND TOTAL -->
+                <tr>
+                <td style="padding:15px 25px 25px;">
+
+                    <table width="100%%" cellpadding="16" cellspacing="0"
+                           style="background:#eaf6f2;">
+
+                        <tr>
+                            <td style="color:#245e4e;font-size:17px;font-weight:bold;">
+                                Grand Total
+                            </td>
+
+                            <td align="right"
+                                style="color:#139277;font-size:23px;font-weight:bold;">
+                                &#8377;%.2f
+                            </td>
+                        </tr>
+
+                    </table>
+
+                </td>
+                </tr>
+
+                <!-- FOOTER -->
+                <tr>
+                <td style="background:#f5f7f6;padding:22px 25px;text-align:center;">
+
+                    <p style="margin:0 0 8px;color:#444;font-size:14px;">
+                        Thank you for choosing <b>VastraLok!</b>
+                    </p>
+
+                    <p style="margin:0;color:#777;font-size:12px;line-height:1.7;">
+                        We will notify you once your order is shipped.
+                        <br/>
+                        For any assistance, please contact our support team.
+                    </p>
+
+                    <hr style="border:0;border-top:1px solid #e2e5e3;margin:18px 0;"/>
+
+                    <p style="margin:0;color:#999;font-size:11px;">
+                        &copy; VastraLok Team. All rights reserved.
+                    </p>
+
+                </td>
+                </tr>
+
+                </table>
+
+                </td>
+                </tr>
+                </table>
+
+                </body>
+                </html>
                 """.formatted(
                     order.getName(),
                     order.getId(),
@@ -275,8 +445,9 @@ public class EmailService {
 
             sendViaAppsScript(
                     order.getEmail(),
-                    "🛍 Order Confirmed | VastraLok",
-                    "Your VastraLok order has been confirmed.",
+                    "Order Confirmed | VastraLok",
+                    "Your VastraLok order has been confirmed. Order ID: "
+                            + order.getId(),
                     html
             );
 
