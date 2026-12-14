@@ -40,6 +40,7 @@ public class EmailService {
         this.objectMapper = objectMapper;
     }
 
+    // Common Google Apps Script email sender
     private void sendViaAppsScript(
             String toEmail,
             String subject,
@@ -89,19 +90,93 @@ public class EmailService {
         }
     }
 
+    // Flexible plain-text email method
     public void sendEmail(String toEmail, String subject, String body) {
         sendViaAppsScript(toEmail, subject, body, body);
     }
 
+    // Professionally formatted OTP email
     public void sendOtpEmail(String toEmail, String otp, String purpose) {
-        String subject = "Your OTP Code for verification";
+
+        String subject = "Your OTP Code for VastraLok Verification";
 
         String body = "Your OTP for " + purpose + " is: " + otp
-                + "\n\nIt will expire in 5 minutes.";
+                + "\n\nIt will expire in 5 minutes.\n\n"
+                + "If you did not request this code, please ignore this email.";
 
-        sendEmail(toEmail, subject, body);
+        String html = """
+            <html>
+            <body style="margin:0;padding:0;background:#f4f6f8;font-family:Arial,sans-serif;">
+
+              <div style="max-width:600px;margin:30px auto;background:#ffffff;
+                          border-radius:10px;overflow:hidden;
+                          box-shadow:0 3px 12px rgba(0,0,0,0.08);">
+
+                <div style="background:#139277;padding:25px;text-align:center;">
+                  <h1 style="margin:0;color:#ffffff;font-size:28px;">
+                    VastraLok
+                  </h1>
+                  <p style="margin:8px 0 0;color:#e8fff8;font-size:14px;">
+                    Fashion Delivered with Care
+                  </p>
+                </div>
+
+                <div style="padding:30px 25px;text-align:center;">
+
+                  <h2 style="color:#222;margin-top:0;">
+                    Verify Your Account
+                  </h2>
+
+                  <p style="color:#555;font-size:15px;line-height:1.6;">
+                    You requested verification for
+                    <b>%s</b>.
+                    Please use the OTP below to continue.
+                  </p>
+
+                  <div style="background:#f0f8f5;border:1px dashed #139277;
+                              border-radius:8px;padding:20px;margin:25px 0;">
+
+                    <p style="margin:0 0 10px;color:#555;font-size:13px;">
+                      YOUR VERIFICATION CODE
+                    </p>
+
+                    <h1 style="margin:0;color:#139277;
+                               font-size:34px;letter-spacing:8px;">
+                      %s
+                    </h1>
+
+                  </div>
+
+                  <p style="color:#d97706;font-size:14px;font-weight:bold;">
+                    This OTP expires in 5 minutes.
+                  </p>
+
+                  <p style="color:#777;font-size:13px;line-height:1.6;">
+                    For your security, never share this OTP with anyone.
+                    If you did not request this code, please ignore this email.
+                  </p>
+
+                </div>
+
+                <div style="background:#f7f7f7;padding:18px;text-align:center;">
+                  <p style="margin:0;color:#888;font-size:12px;">
+                    Thank you for choosing VastraLok ❤️
+                  </p>
+                  <p style="margin:6px 0 0;color:#888;font-size:12px;">
+                    © VastraLok Team
+                  </p>
+                </div>
+
+              </div>
+
+            </body>
+            </html>
+            """.formatted(purpose, otp);
+
+        sendViaAppsScript(toEmail, subject, body, html);
     }
 
+    // Original Order Confirmation Invoice Design
     public void sendOrderInvoiceEmail(Order order) {
 
         if (order == null || order.getEmail() == null) {
@@ -119,6 +194,7 @@ public class EmailService {
             double grandTotal = 0;
 
             for (OrderItem item : order.getItems()) {
+
                 double lineTotal = item.getPrice() * item.getQuantity();
                 grandTotal += lineTotal;
 
@@ -186,7 +262,7 @@ public class EmailService {
                     order.getName(),
                     order.getId(),
                     orderDate,
-                    itemRows,
+                    itemRows.toString(),
                     order.getName(),
                     order.getPhone(),
                     order.getStreet(),
