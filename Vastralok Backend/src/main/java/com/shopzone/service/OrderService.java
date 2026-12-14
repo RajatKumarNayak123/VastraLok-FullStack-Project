@@ -30,7 +30,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final CartRepository cartRepository;
     private final UserRepository userRepository;
-    private final EmailService emailService;
+    private final OrderEmailAsyncService orderEmailAsyncService;
   
     private final ReturnItemRepository returnItemRepository;
 
@@ -169,7 +169,7 @@ public class OrderService {
      oe.setTotalAmount(req.getAmount());
      oe.setRazorpayOrderId(razorpayOrder.get("id"));
      oe.setName(req.getName());
-     oe.setEmail(req.getEmail());
+     oe.setEmail(user.getEmail());
      oe.setPhone(req.getPhone());
      oe.setVillage(req.getVillage());
      oe.setStreet(req.getStreet());
@@ -233,7 +233,16 @@ public class OrderService {
 	    order.setRazorpayOrderId(razorpayOrder.get("id"));
 	    order.setOrderDate(LocalDateTime.now());
 	    order.setProduct(product);
-	    order.setItems(new ArrayList<>());
+        order.setEmail(user.getEmail());
+        order.setItems(new ArrayList<>());
+
+        OrderItem orderItem = new OrderItem();
+        orderItem.setProduct(product);
+        orderItem.setQuantity(req.getQuantity());
+        orderItem.setPrice(product.getSellingPrice());
+        orderItem.setLineTotal(totalAmount);
+
+        order.addItem(orderItem);
 
 	    // Address fields
 	    order.setName(req.getName());
@@ -335,9 +344,19 @@ public Optional<Long> handlePaymentSuccess(PaymentSuccessRequest psr) {
 
     Order savedOrder = orderRepository.save(order);
 
-    emailService.sendOrderInvoiceEmail(savedOrder);
+Long savedOrderId = savedOrder.getId();
 
-    return Optional.of(savedOrder.getId());
+org.springframework.transaction.support.TransactionSynchronizationManager
+        .registerSynchronization(
+                new org.springframework.transaction.support.TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        orderEmailAsyncService.sendOrderInvoiceEmail(savedOrderId);
+                    }
+                }
+        );
+
+return Optional.of(savedOrderId);
 }
 
 
