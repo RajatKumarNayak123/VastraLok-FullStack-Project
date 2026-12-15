@@ -10,7 +10,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.security.Principal;
-
+import org.springframework.beans.factory.annotation.Value;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,8 @@ public class UserController {
     @Autowired
     private UserService userService;
 
+    @Value("${app.upload.dir:uploads}")
+    private String uploadDir;
     // Register
     @PostMapping("/signup")
     public ResponseEntity<User> registerUser(@RequestBody UserRegistrationDto userDto) {
@@ -62,51 +65,112 @@ public class UserController {
         }
     }
 
+    
     // Upload profile picture
     @PostMapping("/upload-profile-pic")
     public ResponseEntity<String> uploadPhoto(
             @RequestParam("file") MultipartFile file,
             Principal principal) throws IOException {
 
-        String uploadDir = "uploads/profile-pics/";
-
-        File dir = new File(uploadDir);
-        if (!dir.exists()) {
-            dir.mkdirs();
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("User not authenticated");
         }
 
-        String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("Please select an image");
+        }
 
-        Path filePath = Paths.get(uploadDir + fileName);
-        Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
+        String contentType = file.getContentType();
+
+        if (contentType == null || !contentType.startsWith("image/")) {
+            return ResponseEntity.badRequest().body("Only image files are allowed");
+        }
+
+        Path profileDir = Paths.get(uploadDir, "profile-pics")
+                .toAbsolutePath()
+                .normalize();
+
+        Files.createDirectories(profileDir);
+
+        String originalName = file.getOriginalFilename();
+        String extension = "";
+
+        if (originalName != null && originalName.lastIndexOf('.') >= 0) {
+            extension = originalName.substring(originalName.lastIndexOf('.'));
+        }
+
+        String fileName = UUID.randomUUID() + extension;
+
+        Path filePath = profileDir.resolve(fileName).normalize();
+
+        if (!filePath.startsWith(profileDir)) {
+            return ResponseEntity.badRequest().body("Invalid file name");
+        }
 
         User user = userService.findByEmail(principal.getName());
+
+        // Remove previous picture from the same persistent directory
+        String oldImage = user.getProfileImage();
+
+        if (oldImage != null && !oldImage.isBlank()
+                && !oldImage.startsWith("http")) {
+            Path oldPath = profileDir.resolve(oldImage).normalize();
+
+            if (oldPath.startsWith(profileDir)) {
+                Files.deleteIfExists(oldPath);
+            }
+        }
+
+        Files.copy(file.getInputStream(), filePath,
+                StandardCopyOption.REPLACE_EXISTING);
+
         user.setProfileImage(fileName);
         userService.save(user);
 
-        String imageUrl = "http://localhost:8080/uploads/profile-pics/" + fileName;
-
-        return ResponseEntity.ok(imageUrl);
+        return ResponseEntity.ok(fileName);
     }
 
-    
-    
     // Remove profile picture
     @DeleteMapping("/remove-profile-pic")
     public ResponseEntity<String> removeProfilePic(Principal principal) {
 
-        User user = userService.findByEmail(principal.getName());
-
-        if (user.getProfileImage() != null) {
-        	File file = new File("src/main/resources/static/uploads/profile-pics/" + user.getProfileImage());
-            if (file.exists()) file.delete();
-
-            user.setProfileImage(null);
-            userService.save(user);
-
-            return ResponseEntity.ok("Profile picture removed successfully");
+        if (principal == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body("User not authenticated");
         }
 
-        return ResponseEntity.badRequest().body("No profile picture to remove");
+        User user = userService.findByEmail(principal.getName());
+
+        String imageName = user.getProfileImage();
+
+        if (imageName == null || imageName.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body("No profile picture to remove");
+        }
+
+        if (!imageName.startsWith("http")) {
+            Path profileDir = Paths.get(uploadDir, "profile-pics")
+                    .toAbsolutePath()
+                    .normalize();
+
+            Path imagePath = profileDir.resolve(imageName).normalize();
+
+            if (imagePath.startsWith(profileDir)) {
+                try {
+                    Files.deleteIfExists(imagePath);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                            .body("Failed to delete profile picture");
+                }
+            }
+        }
+
+        user.setProfileImage(null);
+        userService.save(user);
+
+        return ResponseEntity.ok("Profile picture removed successfully");
     }
+
 }
