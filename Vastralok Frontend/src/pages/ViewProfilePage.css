@@ -1,155 +1,411 @@
+
+/* ================================
+   PROFILE PAGE
+================================ */
 .profile-page {
   display: flex;
   min-height: 100vh;
   background: #f5f7fb;
   font-family: Arial, Helvetica, sans-serif;
+  color: #1f2937;
 }
 
-/* SIDEBAR */
+/* ================================
+   SIDEBAR
+================================ */
 .sidebar {
   width: 260px;
-  background: #ffffff;
+  min-width: 260px;
+  background: #fff;
   border-right: 1px solid #e5e7eb;
-  padding: 20px;
-  box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+  padding: 24px 20px;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.04);
 }
 
 .back-btn {
+  display: block;
   background: #f1f5f9;
   border: none;
   padding: 8px 12px;
   border-radius: 6px;
   cursor: pointer;
-  margin-bottom: 20px;
+  margin-bottom: 45px;
 }
+
+.back-btn:hover {
+  background: #e5e7eb;
+}
+
 
 .sidebar-header {
   text-align: center;
-  margin-bottom: 20px;
+  margin-top: 35px;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.profile-avatar {
+  margin-bottom: 12px;
 }
 
 .profile-avatar img {
-  width: 70px;
-  height: 70px;
+  width: 82px;
+  height: 82px;
   border-radius: 50%;
-  border: 3px solid #2563eb;
+  border: 3px solid #e0e7ff;
   object-fit: cover;
+  padding: 3px;
+  background: #fff;
 }
 
+.sidebar-header h3 {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 8px 0 4px;
+  font-weight: 500;
+}
+
+.sidebar-header p {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* SIDEBAR MENU */
 .sidebar-menu {
   list-style: none;
   padding: 0;
-  margin-top: 20px;
+  margin: 0;
 }
 
 .sidebar-menu li {
-  padding: 8px 0;
-  color: #374151;
-  cursor: pointer;
+  padding: 11px 12px;
+  color: #4b5563;
+  cursor: default;
+  border-radius: 7px;
+  font-size: 14px;
+  transition: 0.2s ease;
 }
 
 .sidebar-menu li strong {
+  display: block;
   color: #111827;
-  font-size: 13px;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  margin-top: 14px;
 }
 
-.clickable:hover {
+.sidebar-menu li.clickable {
+  cursor: pointer;
+}
+
+.sidebar-menu li.clickable:hover {
+  background: #eff4ff;
   color: #2563eb;
+  padding-left: 16px;
 }
 
-/* MAIN CONTENT */
+/* ================================
+   MAIN CONTENT
+================================ */
 .profile-content {
   flex: 1;
+  min-width: 0;
   padding: 40px;
 }
 
 .profile-content h2 {
-  margin-bottom: 20px;
+  font-size: 25px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 28px;
 }
 
-/* PROFILE PIC SECTION */
+/* ================================
+   PROFILE PICTURE
+================================ */
 .profile-picture-section {
   display: flex;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 30px;
+  gap: 24px;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  max-width: 700px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
 }
 
 .profile-pic {
-  width: 110px;
-  height: 110px;
+  width: 112px;
+  height: 112px;
+  min-width: 112px;
   border-radius: 50%;
-  border: 4px solid #2563eb;
+  border: 4px solid #e5e7eb;
   object-fit: cover;
+  background: #f3f4f6;
+}
+
+.upload-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .upload-btns button {
-  margin-right: 10px;
+  margin: 0;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
-/* INFO SECTION */
-.info-section {
+.btn-upload {
+  background: #eff4ff;
+  color: #2563eb;
+  border: 1px solid #c7d7fe;
+}
+
+.btn-upload:hover {
+  background: #dfe9ff;
+}
+
+.btn-save {
+  background: #2563eb;
+  color: #fff;
+  border: 1px solid #2563eb;
+}
+
+.btn-save:hover {
+  background: #1d4ed8;
+}
+
+.btn-remove {
   background: #fff;
-  padding: 20px;
-  border-radius: 10px;
-  width: 450px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.btn-remove:hover {
+  background: #fef2f2;
+}
+
+/* ================================
+   INFORMATION CARD
+================================ */
+.info-section,
+.edit-section {
+  background: #fff;
+  padding: 28px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 700px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.035);
 }
 
 .info-row {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 4px;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 14px;
+}
+
+.info-row:last-of-type {
+  border-bottom: none;
+}
+
+.info-row label {
+  color: #6b7280;
+  font-weight: 600;
+  min-width: 90px;
+}
+
+.info-row span {
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* ================================
+   BUTTONS
+================================ */
+.edit-btn,
+.save-btn,
+.cancel-btn {
+  margin-top: 22px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
 }
 
 .edit-btn {
-  margin-top: 15px;
   background: #2563eb;
-  color: white;
-  border: none;
-  padding: 10px 14px;
-  border-radius: 6px;
-  cursor: pointer;
+  color: #fff;
 }
 
-/* EDIT SECTION */
-.edit-section {
-  background: #fff;
-  padding: 20px;
-  border-radius: 10px;
-  width: 450px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-}
-
-.form-row {
-  margin-bottom: 15px;
-  display: flex;
-  justify-content: space-between;
-}
-
-.form-row input {
-  width: 60%;
-  padding: 6px;
-}
-
-.btn-group {
-  margin-top: 15px;
+.edit-btn:hover {
+  background: #1d4ed8;
 }
 
 .save-btn {
   background: #16a34a;
-  color: white;
-  border: none;
-  padding: 8px 12px;
-  border-radius: 6px;
+  color: #fff;
+}
+
+.save-btn:hover {
+  background: #15803d;
 }
 
 .cancel-btn {
-  background: #dc2626;
-  color: white;
-  border: none;
-  padding: 8px 12px;
-  border-radius: 6px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
   margin-left: 10px;
+}
+
+.cancel-btn:hover {
+  background: #e5e7eb;
+}
+
+/* ================================
+   EDIT FORM
+================================ */
+.form-row {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.form-row label {
+  color: #4b5563;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 90px;
+}
+
+.form-row input {
+  width: 65%;
+  padding: 11px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  color: #111827;
+  box-sizing: border-box;
+  transition: 0.2s ease;
+}
+
+.form-row input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.btn-group {
+  margin-top: 10px;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+@media (max-width: 768px) {
+  .profile-page {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: auto;
+    min-width: 0;
+    padding: 18px;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+
+  .sidebar-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 8px;
+  }
+
+  .sidebar-menu li strong {
+    margin-top: 8px;
+  }
+
+  .profile-content {
+    padding: 22px 16px;
+  }
+
+  .profile-content h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+  }
+
+  .profile-picture-section {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .profile-pic {
+    width: 88px;
+    height: 88px;
+    min-width: 88px;
+  }
+
+  .info-section,
+  .edit-section {
+    padding: 20px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-menu {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .profile-picture-section {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .upload-btns {
+    justify-content: center;
+  }
+
+  .info-row {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .form-row input {
+    width: 100%;
+  }
+
+  .cancel-btn {
+    margin-left: 6px;
+  }
 }
